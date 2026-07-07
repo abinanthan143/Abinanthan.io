@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[SYSTEM] — Hunter Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg-primary: #05050f;
+    --bg-secondary: #0a0a1e;
+    --bg-tertiary: #0f0f2e;
+    --accent-blue: #00b4ff;
+    --accent-cyan: #00e5ff;
+    --accent-purple: #7c4dff;
+    --accent-magenta: #e040fb;
+    --gold: #ffd740;
+    --gold-dark: #c8a415;
+    --red: #ff1744;
+    --green: #00e676;
+    --text-primary: #e8eaf6;
+    --text-secondary: #7986cb;
+    --text-muted: #3f51b5;
+    --border-glow: rgba(0, 180, 255, 0.3);
+    --card-bg: rgba(10, 10, 30, 0.8);
+    --shadow-blue: 0 0 30px rgba(0, 180, 255, 0.15);
+    --shadow-purple: 0 0 30px rgba(124, 77, 255, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--accent-blue); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor-main {
+    position: fixed;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--accent-cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100000;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-main.active {
+    transform: scale(2.5);
+    background: rgba(0, 229, 255, 0.15);
+    border-color: var(--accent-purple);
+  }
+  .cursor-dot {
+    position: fixed;
+    width: 5px;
+    height: 5px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100001;
+  }
+  .cursor-trail {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    background: var(--accent-blue);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .loading-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-primary);
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  .loading-screen.hidden { opacity: 0; visibility: hidden; }
+
+  .loading-rune {
+    width: 120px;
+    height: 120px;
+    position: relative;
+    margin-bottom: 40px;
+  }
+  .loading-rune::before,
+  .loading-rune::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+  }
+  .loading-rune::before {
+    border-top-color: var(--accent-blue);
+    border-right-color: var(--accent-purple);
+    animation: runeRotate 1.2s linear infinite;
+  }
+  .loading-rune::after {
+    inset: 15px;
+    border-bottom-color: var(--accent-cyan);
+    border-left-color: var(--accent-magenta);
+    animation: runeRotate 0.8s linear infinite reverse;
+  }
+  .rune-inner {
+    position: absolute;
+    inset: 35px;
+    border: 1px solid var(--accent-blue);
+    border-radius: 50%;
+    animation: runePulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes runeRotate { to { transform: rotate(360deg); } }
+  @keyframes runePulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.3); opacity: 1; }
+  }
+
+  .loading-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    color: var(--accent-blue);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+  .loading-bar-container {
+    width: 300px;
+    height: 3px;
+    background: rgba(0, 180, 255, 0.1);
+    margin-top: 20px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .loading-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-cyan));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  .system-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .notification {
+    background: linear-gradient(135deg, rgba(0, 180, 255, 0.1), rgba(124, 77, 255, 0.1));
+    border: 1px solid var(--border-glow);
+    border-left: 3px solid var(--accent-blue);
+    padding: 14px 20px;
+    backdrop-filter: blur(20px);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-cyan);
+    transform: translateX(120%);
+    animation: notifSlide 0.5s ease forwards;
+    pointer-events: auto;
+    max-width: 360px;
+  }
+  .notification .notif-title {
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 4px;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+  @keyframes notifSlide {
+    to { transform: translateX(0); }
+  }
+  @keyframes notifOut {
+    to { transform: translateX(120%); opacity: 0; }
+  }
+
+  #particles-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0, 180, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 180, 255, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 0 40px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(5, 5, 15, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0, 180, 255, 0.08);
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    height: 60px;
+    background: rgba(5, 5, 15, 0.95);
+    border-bottom-color: rgba(0, 180, 255, 0.15);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    text-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-logo .logo-icon {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--accent-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    position: relative;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: rgba(0, 180, 255, 0.1);
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .nav-links a:hover {
+    color: var(--accent-cyan);
+    border-color: var(--border-glow);
+    background: rgba(0, 180, 255, 0.05);
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 1px;
+    background: var(--accent-cyan);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+  }
+  .nav-links a:hover::after { width: 80%; }
+
+  .nav-hunter-rank {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 215, 64, 0.3);
+    background: rgba(255, 215, 64, 0.05);
+  }
+  .nav-hunter-rank .rank-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .nav-hunter-rank .rank-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--gold);
+    text-shadow: 0 0 15px rgba(255, 215, 64, 0.5);
+  }
+
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 5px;
+  }
+  .nav-toggle span {
+    width: 24px;
+    height: 2px;
+    background: var(--accent-cyan);
+    transition: all 0.3s ease;
+  }
+
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 40px 60px;
+    overflow: hidden;
+  }
+  .hero-bg-glow {
+    position: absolute;
+    width: 800px;
+    height: 800px;
+    border-radius: 50%;
+    filter: blur(150px);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  .hero-bg-glow.one {
+    background: var(--accent-blue);
+    top: -200px;
+    left: -200px;
+    animation: glowFloat 8s ease-in-out infinite;
+  }
+  .hero-bg-glow.two {
+    background: var(--accent-purple);
+    bottom: -200px;
+    right: -200px;
+    animation: glowFloat 10s ease-in-out infinite reverse;
+  }
+  @keyframes glowFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(50px, -30px) scale(1.1); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 900px;
+  }
+  .hero-system-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: var(--accent-blue);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.5s forwards;
+  }
+  .hero-system-label .blink {
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(38px, 7vw, 85px);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 10px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.7s forwards;
+  }
+  .hero-title .line1 {
+    display: block;
+    color: var(--text-primary);
+    text-shadow: 0 0 40px rgba(0, 180, 255, 0.2);
+  }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple), var(--accent-cyan), var(--accent-magenta));
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 4s ease infinite;
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .hero-subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    color: var(--text-secondary);
+    letter-spacing: 4px;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.9s forwards;
+    min-height: 24px;
+  }
+
+  .hero-level-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 32px;
+    border: 1px solid rgba(0, 180, 255, 0.2);
+    background: rgba(0, 180, 255, 0.03);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.1s forwards;
+    position: relative;
+  }
+  .hero-level-display::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, var(--accent-blue), transparent, var(--accent-purple)) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .level-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--accent-cyan);
+    text-shadow: 0 0 30px rgba(0, 229, 255, 0.6);
+    line-height: 1;
+  }
+  .level-info {
+    text-align: left;
+  }
+  .level-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .level-class {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow: 0 0 10px rgba(255, 215, 64, 0.4);
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.3s forwards;
+  }
+  .btn-primary {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    color: #fff;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 40px rgba(0, 180, 255, 0.3);
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+  }
+  .btn-primary:hover::before { left: 100%; }
+
+  .btn-secondary {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    border: 1px solid var(--border-glow);
+    background: transparent;
+    color: var(--accent-cyan);
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+  }
+  .btn-secondary:hover {
+    background: rgba(0, 180, 255, 0.08);
+    border-color: var(--accent-cyan);
+    transform: translateY(-2px);
+  }
+
+  .hero-scroll-indicator {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.6s forwards;
+  }
+  .hero-scroll-indicator span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--accent-blue), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  section {
+    position: relative;
+    z-index: 2;
+    padding: 120px 40px;
+  }
+  .section-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .section-header {
+    margin-bottom: 80px;
+  }
+  .section-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent-blue);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-tag::before {
+    content: '';
+    width: 30px;
+    height: 1px;
+    background: var(--accent-blue);
+  }
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+  .section-title .highlight {
+    color: var(--accent-cyan);
+    text-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .stats-section {
+    background: linear-gradient(180deg, transparent, rgba(0, 180, 255, 0.02), transparent);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .stats-panel {
+    border: 1px solid rgba(0, 180, 255, 0.12);
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stats-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-blue), var(--accent-purple), transparent);
+  }
+  .stats-panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--accent-cyan);
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stats-panel-title i {
+    font-size: 16px;
+  }
+
+  .stat-item {
+    margin-bottom: 24px;
+  }
+  .stat-item:last-child { margin-bottom: 0; }
+  .stat-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .stat-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+  }
+  .stat-bar-bg {
+    width: 100%;
+    height: 6px;
+    background: rgba(0, 180, 255, 0.08);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    width: 0%;
+    transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+  }
+  .stat-bar-fill.blue {
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+  }
+  .stat-bar-fill.purple {
+    background: linear-gradient(90deg, var(--accent-purple), var(--accent-magenta));
+    box-shadow: 0 0 10px rgba(124, 77, 255, 0.4);
+  }
+  .stat-bar-fill.gold {
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    box-shadow: 0 0 10px rgba(255, 215, 64, 0.4);
+  }
+  .stat-bar-fill.green {
+    background: linear-gradient(90deg, #00c853, var(--green));
+    box-shadow: 0 0 10px rgba(0, 230, 118, 0.4);
+  }
+  .stat-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 20px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+  }
+
+  .about-text {
+    border: 1px solid rgba(0, 180, 255, 0.12);
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-text::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-purple), var(--accent-magenta), transparent);
+  }
+  .about-text p {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+  .about-text p:last-child { margin-bottom: 0; }
+  .about-text .highlight-word {
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+  .about-text .gold-word {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .quick-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 30px;
+  }
+  .quick-stat {
+    text-align: center;
+    padding: 16px 8px;
+    border: 1px solid rgba(0, 180, 255, 0.08);
+    background: rgba(0, 180, 255, 0.02);
+  }
+  .quick-stat-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    text-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+  }
+  .quick-stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .skill-card {
+    border: 1px solid rgba(0, 180, 255, 0.08);
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    cursor: none;
+  }
+  .skill-card:hover {
+    border-color: var(--border-glow);
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-blue);
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .skill-card:hover::before { transform: scaleX(1); }
+
+  .skill-card-glow {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(0, 180, 255, 0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+  .skill-card:hover .skill-card-glow { opacity: 1; }
+
+  .skill-icon {
+    width: 50px;
+    height: 50px;
+    border: 1px solid rgba(0, 180, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--accent-cyan);
+    margin-bottom: 20px;
+    background: rgba(0, 180, 255, 0.05);
+    position: relative;
+    z-index: 1;
+  }
+  .skill-card:hover .skill-icon {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+  }
+  .skill-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .skill-level {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .skill-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .skill-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border: 1px solid rgba(0, 180, 255, 0.15);
+    color: var(--text-muted);
+    background: rgba(0, 180, 255, 0.03);
+  }
+
+  .quests-section {
+    background: linear-gradient(180deg, transparent, rgba(124, 77, 255, 0.02), transparent);
+  }
+  .quest-filter {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+  .quest-filter-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    border: 1px solid rgba(0, 180, 255, 0.1);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: none;
+    transition: all 0.3s ease;
+  }
+  .quest-filter-btn.active,
+  .quest-filter-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(0, 229, 255, 0.05);
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.1);
+  }
+
+  .quests-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 24px;
+  }
+  .quest-card {
+    border: 1px solid rgba(0, 180, 255, 0.08);
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    transition: all 0.4s ease;
+    cursor: none;
+    position: relative;
+  }
+  .quest-card:hover {
+    border-color: var(--border-glow);
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-blue);
+  }
+  .quest-card-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.7) brightness(0.8);
+    transition: all 0.4s ease;
+  }
+  .quest-card:hover .quest-card-image {
+    filter: saturate(1) brightness(1);
+  }
+  .quest-card-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 220px;
+    background: linear-gradient(to bottom, transparent 50%, var(--bg-primary));
+    pointer-events: none;
+  }
+  .quest-rank-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 6px 14px;
+    letter-spacing: 2px;
+    z-index: 2;
+  }
+  .quest-rank-badge.s-rank {
+    background: rgba(255, 215, 64, 0.15);
+    border: 1px solid rgba(255, 215, 64, 0.4);
+    color: var(--gold);
+    text-shadow: 0 0 10px rgba(255, 215, 64, 0.5);
+  }
+  .quest-rank-badge.a-rank {
+    background: rgba(124, 77, 255, 0.15);
+    border: 1px solid rgba(124, 77, 255, 0.4);
+    color: var(--accent-purple);
+    text-shadow: 0 0 10px rgba(124, 77, 255, 0.5);
+  }
+  .quest-rank-badge.b-rank {
+    background: rgba(0, 180, 255, 0.15);
+    border: 1px solid rgba(0, 180, 255, 0.4);
+    color: var(--accent-blue);
+    text-shadow: 0 0 10px rgba(0, 180, 255, 0.5);
+  }
+  .quest-card-body {
+    padding: 24px;
+    position: relative;
+  }
+  .quest-category {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent-blue);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .quest-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+  .quest-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .quest-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid rgba(0, 180, 255, 0.08);
+  }
+  .quest-tech {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .quest-tech span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border: 1px solid rgba(0, 180, 255, 0.1);
+    color: var(--text-muted);
+  }
+  .quest-links {
+    display: flex;
+    gap: 10px;
+  }
+  .quest-link {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(0, 180, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    cursor: none;
+  }
+  .quest-link:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(0, 229, 255, 0.05);
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 60px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--accent-blue), var(--accent-purple), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 60px;
+  }
+  .timeline-item:last-child { margin-bottom: 0; }
+  .timeline-dot {
+    position: absolute;
+    left: -44px;
+    top: 6px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--accent-blue);
+    background: var(--bg-primary);
+    border-radius: 50%;
+    z-index: 2;
+  }
+  .timeline-dot::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+  }
+  .timeline-date {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent-blue);
+    margin-bottom: 8px;
+  }
+  .timeline-content {
+    border: 1px solid rgba(0, 180, 255, 0.1);
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    padding: 28px;
+    transition: all 0.3s ease;
+  }
+  .timeline-content:hover {
+    border-color: var(--border-glow);
+    box-shadow: var(--shadow-blue);
+  }
+  .timeline-role {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .timeline-company {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .timeline-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .timeline-desc li {
+    list-style: none;
+    padding-left: 16px;
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .timeline-desc li::before {
+    content: '\25B8';
+    position: absolute;
+    left: 0;
+    color: var(--accent-blue);
+  }
+
+  .contact-section {
+    background: linear-gradient(180deg, transparent, rgba(0, 180, 255, 0.02), transparent);
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  .contact-info {
+    border: 1px solid rgba(0, 180, 255, 0.12);
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-info::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-blue), transparent);
+  }
+  .daily-quest-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .daily-quest-subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .daily-quest-desc {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 30px;
+  }
+  .daily-quest-rewards {
+    border: 1px solid rgba(255, 215, 64, 0.15);
+    background: rgba(255, 215, 64, 0.03);
+    padding: 16px 20px;
+    margin-bottom: 30px;
+  }
+  .daily-quest-rewards .reward-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .reward-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .reward-item i {
+    color: var(--gold);
+    font-size: 12px;
+    width: 16px;
+    text-align: center;
+  }
+  .contact-socials {
+    display: flex;
+    gap: 12px;
+  }
+  .social-link {
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(0, 180, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    cursor: none;
+  }
+  .social-link:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(0, 229, 255, 0.08);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 229, 255, 0.15);
+  }
+
+  .contact-form {
+    border: 1px solid rgba(0, 180, 255, 0.12);
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-form::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-purple), var(--accent-magenta), transparent);
+  }
+  .form-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent-cyan);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(0, 180, 255, 0.03);
+    border: 1px solid rgba(0, 180, 255, 0.1);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.3s ease;
+  }
+  .form-input:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.1);
+    background: rgba(0, 180, 255, 0.05);
+  }
+  .form-input::placeholder {
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  textarea.form-input {
+    resize: vertical;
+    min-height: 120px;
+  }
+  .form-submit {
+    width: 100%;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    color: #fff;
+    cursor: none;
+    transition: all 0.3s ease;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    position: relative;
+    overflow: hidden;
+  }
+  .form-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 40px rgba(0, 180, 255, 0.3);
+  }
+  .form-submit::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+  }
+  .form-submit:hover::before { left: 100%; }
+
+  footer {
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid rgba(0, 180, 255, 0.08);
+    padding: 40px;
+    text-align: center;
+  }
+  .footer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+  }
+  .footer-text .accent { color: var(--accent-blue); }
+
+  .glitch {
+    position: relative;
+  }
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .glitch::before {
+    color: var(--accent-blue);
+    animation: glitch1 3s infinite;
+    clip-path: inset(0 0 80% 0);
+  }
+  .glitch::after {
+    color: var(--accent-magenta);
+    animation: glitch2 3s infinite;
+    clip-path: inset(80% 0 0 0);
+  }
+  @keyframes glitch1 {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(-3px, 2px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, -1px); }
+    80% { transform: translate(2px, 1px); }
+  }
+  @keyframes glitch2 {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(3px, -2px); }
+    40% { transform: translate(-3px, 2px); }
+    60% { transform: translate(2px, 1px); }
+    80% { transform: translate(-2px, -1px); }
+  }
+
+  .arise-effect {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+    letter-spacing: 3px;
+    animation: ariseFloat 1s ease forwards;
+  }
+  @keyframes ariseFloat {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-60px) scale(1.5); }
+  }
+
+  .status-bars {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .status-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-bar-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    width: 24px;
+    text-align: right;
+  }
+  .status-bar-track {
+    width: 120px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .status-bar-fill-hp {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), #ff5252);
+    box-shadow: 0 0 6px rgba(255, 23, 68, 0.4);
+    width: 95%;
+    border-radius: 2px;
+  }
+  .status-bar-fill-mp {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+    box-shadow: 0 0 6px rgba(0, 229, 255, 0.4);
+    width: 78%;
+    border-radius: 2px;
+  }
+  .status-bar-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    width: 50px;
+  }
+
+  @media (max-width: 1024px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    section { padding: 80px 20px; }
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .nav-hunter-rank .rank-label { display: none; }
+    .nav-toggle { display: flex; }
+    .quests-grid { grid-template-columns: 1fr; }
+    .quick-stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .quick-stat-num { font-size: 20px; }
+    .timeline { padding-left: 40px; }
+    .timeline::before { left: 14px; }
+    .timeline-dot { left: -34px; }
+    .status-bars { display: none; }
+    body { cursor: auto; }
+    .cursor-main, .cursor-dot, .cursor-trail { display: none; }
+    .btn-primary, .btn-secondary, .form-submit, .quest-filter-btn,
+    .quest-link, .social-link, .skill-card, .quest-card { cursor: pointer; }
+  }
+  @media (max-width: 480px) {
+    .hero-level-display { flex-direction: column; gap: 10px; }
+    .quick-stats-row { grid-template-columns: 1fr; }
+  }
+
+  .mobile-nav {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(5, 5, 15, 0.98);
+    backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    transform: translateX(100%);
+    transition: transform 0.4s ease;
+  }
+  .mobile-nav.open { transform: translateX(0); }
+  .mobile-nav a {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-decoration: none;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+  }
+  .mobile-nav a:hover { color: var(--accent-cyan); text-shadow: 0 0 20px rgba(0, 229, 255, 0.5); }
+  .mobile-nav-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: 1px solid var(--border-glow);
+    color: var(--accent-cyan);
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-rune">
+    <div class="rune-inner"></div>
+  </div>
+  <div class="loading-text">[SYSTEM] INITIALIZING...</div>
+  <div class="loading-bar-container">
+    <div class="loading-bar" id="loadingBar"></div>
+  </div>
+</div>
+
+<div class="cursor-main" id="cursorMain"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<canvas id="particles-canvas"></canvas>
+<div class="grid-bg"></div>
+
+<div class="system-notification" id="systemNotification"></div>
+
+<nav id="mainNav">
+  <div class="nav-logo">
+    <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+    SYSTEM
+  </div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#stats">Stats</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#quests">Quests</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-hunter-rank">
+    <span class="rank-label">RANK</span>
+    <span class="rank-value">S</span>
+  </div>
+  <div class="nav-toggle" id="navToggle" onclick="toggleMobileNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" onclick="toggleMobileNav()"><i class="fas fa-times"></i></button>
+  <a href="#hero" onclick="toggleMobileNav()">Home</a>
+  <a href="#stats" onclick="toggleMobileNav()">Stats</a>
+  <a href="#skills" onclick="toggleMobileNav()">Skills</a>
+  <a href="#quests" onclick="toggleMobileNav()">Quests</a>
+  <a href="#timeline" onclick="toggleMobileNav()">Timeline</a>
+  <a href="#contact" onclick="toggleMobileNav()">Contact</a>
+</div>
+
+<div class="status-bars">
+  <div class="status-bar-item">
+    <span class="status-bar-label">HP</span>
+    <div class="status-bar-track"><div class="status-bar-fill-hp"></div></div>
+    <span class="status-bar-value">950/1000</span>
+  </div>
+  <div class="status-bar-item">
+    <span class="status-bar-label">MP</span>
+    <div class="status-bar-track"><div class="status-bar-fill-mp"></div></div>
+    <span class="status-bar-value">780/1000</span>
+  </div>
+</div>
+
+<section class="hero" id="hero">
+  <div class="hero-bg-glow one"></div>
+  <div class="hero-bg-glow two"></div>
+  <div class="hero-content">
+    <div class="hero-system-label">[SYSTEM WINDOW HAS BEEN ACTIVATED] <span class="blink">_</span></div>
+    <h1 class="hero-title">
+      <span class="line1 glitch" data-text="ABINANTHAN">ABINANTHAN</span>
+      <span class="line2">SHADOW MONARCH</span>
+    </h1>
+    <p class="hero-subtitle" id="heroSubtitle"></p>
+    <div class="hero-level-display">
+      <div class="level-num" id="levelCounter">0</div>
+      <div class="level-info">
+        <div class="level-label">HUNTER LEVEL</div>
+        <div class="level-class">SHADOW MONARCH CLASS</div>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="ariseEffect(event)">View Quests</button>
+      <button class="btn-secondary" onclick="ariseEffect(event)">Arise</button>
+    </div>
+  </div>
+  <div class="hero-scroll-indicator">
+    <span>Scroll Down</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section class="stats-section" id="stats">
+  <div class="section-container">
+    <div class="section-header reveal">
+      <div class="section-tag">Hunter Profile</div>
+      <h2 class="section-title">CHARACTER <span class="highlight">STATS</span></h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stats-panel reveal" data-delay="100">
+        <div class="stats-panel-title"><i class="fas fa-chart-bar"></i> ABILITY POINTS</div>
+        <div class="stat-item">
+          <div class="stat-label-row">
+            <span class="stat-name">Strength (STR)</span>
+            <span class="stat-value">187</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill blue" data-width="87"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label-row">
+            <span class="stat-name">Agility (AGI)</span>
+            <span class="stat-value">165</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill purple" data-width="76"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label-row">
+            <span class="stat-name">Intelligence (INT)</span>
+            <span class="stat-value">210</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill gold" data-width="95"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label-row">
+            <span class="stat-name">Perception (PER)</span>
+            <span class="stat-value">178</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill green" data-width="82"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label-row">
+            <span class="stat-name">Endurance (END)</span>
+            <span class="stat-value">192</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill blue" data-width="89"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label-row">
+            <span class="stat-name">Charisma (CHA)</span>
+            <span class="stat-value">155</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill purple" data-width="72"></div></div>
+        </div>
+      </div>
+      <div class="about-text reveal" data-delay="200">
+        <div class="stats-panel-title"><i class="fas fa-scroll"></i> HUNTER LOG</div>
+        <p>
+          I am <span class="highlight-word">Abinanthan</span>, a full-stack developer who operates in the digital dungeons of the modern web. Like a hunter navigating gate after gate, I conquer complex challenges—from building scalable architectures to crafting pixel-perfect interfaces.
+        </p>
+        <p>
+          With expertise spanning <span class="highlight-word">React</span>, <span class="highlight-word">Node.js</span>, <span class="highlight-word">Python</span>, and cloud infrastructure, I've completed countless <span class="gold-word">S-Rank quests</span> for startups and enterprises alike. My shadow army of skills grows with every project.
+        </p>
+        <p>
+          The system doesn't sleep, and neither do I. Every line of code is a step toward becoming the <span class="gold-word">Shadow Monarch</span> of the development world.
+        </p>
+        <div class="quick-stats-row">
+          <div class="quick-stat">
+            <div class="quick-stat-num" data-count="47">0</div>
+            <div class="quick-stat-label">Quests Done</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-num" data-count="6">0</div>
+            <div class="quick-stat-label">Years Active</div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-num" data-count="32">0</div>
+            <div class="quick-stat-label">Shadow Soldiers</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-container">
+    <div class="section-header reveal">
+      <div class="section-tag">Skill Tree</div>
+      <h2 class="section-title">ACTIVE <span class="highlight">SKILLS</span></h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card reveal" data-delay="0">
+        <div class="skill-card-glow"></div>
+        <div class="skill-icon"><i class="fab fa-react"></i></div>
+        <div class="skill-name">Shadow React Mastery</div>
+        <div class="skill-level">&#9733; &#9733; &#9733; &#9733; &#9733; MAX</div>
+        <div class="skill-desc">Command the React ecosystem with monarch-level precision. Hooks, context, suspense, and server components bend to your will.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Next.js</span>
+          <span class="skill-tag">Redux</span>
+          <span class="skill-tag">TypeScript</span>
+          <span class="skill-tag">RSC</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" data-delay="100">
+        <div class="skill-card-glow"></div>
+        <div class="skill-icon"><i class="fab fa-node-js"></i></div>
+        <div class="skill-name">Domain of Node.js</div>
+        <div class="skill-level">&#9733; &#9733; &#9733; &#9733; &#9733; MAX</div>
+        <div class="skill-desc">Extract and command server-side shadows. Build APIs, microservices, and real-time systems that never sleep.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Express</span>
+          <span class="skill-tag">NestJS</span>
+          <span class="skill-tag">GraphQL</span>
+          <span class="skill-tag">Socket.io</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" data-delay="200">
+        <div class="skill-card-glow"></div>
+        <div class="skill-icon"><i class="fab fa-python"></i></div>
+        <div class="skill-name">Arise: Python Legion</div>
+        <div class="skill-level">&#9733; &#9733; &#9733; &#9733; &#9734; LVL 4</div>
+        <div class="skill-desc">Raise an army of Python scripts for data science, automation, and backend systems. ML models as your shadow soldiers.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Django</span>
+          <span class="skill-tag">FastAPI</span>
+          <span class="skill-tag">TensorFlow</span>
+          <span class="skill-tag">Pandas</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" data-delay="300">
+        <div class="skill-card-glow"></div>
+        <div class="skill-icon"><i class="fab fa-aws"></i></div>
+        <div class="skill-name">Ruler's Authority: Cloud</div>
+        <div class="skill-level">&#9733; &#9733; &#9733; &#9733; &#9734; LVL 4</div>
+        <div class="skill-desc">Control the cloud infrastructure with telekinetic precision. Deploy, scale, and manage distributed systems effortlessly.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">AWS</span>
+          <span class="skill-tag">Docker</span>
+          <span class="skill-tag">K8s</span>
+          <span class="skill-tag">Terraform</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" data-delay="400">
+        <div class="skill-card-glow"></div>
+        <div class="skill-icon"><i class="fas fa-database"></i></div>
+        <div class="skill-name">Shadow Exchange: DB</div>
+        <div class="skill-level">&#9733; &#9733; &#9733; &#9733; &#9733; MAX</div>
+        <div class="skill-desc">Store and retrieve shadows across dimensions. Master both SQL and NoSQL realms with equal deadly efficiency.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">PostgreSQL</span>
+          <span class="skill-tag">MongoDB</span>
+          <span class="skill-tag">Redis</span>
+          <span class="skill-tag">Prisma</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" data-delay="500">
+        <div class="skill-card-glow"></div>
+        <div class="skill-icon"><i class="fas fa-palette"></i></div>
+        <div class="skill-name">Daggers of Design</div>
+        <div class="skill-level">&#9733; &#9733; &#9733; &#9733; &#9734; LVL 4</div>
+        <div class="skill-desc">Strike with precision-designed interfaces. Every pixel is a dagger, every animation a critical hit on user experience.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Figma</span>
+          <span class="skill-tag">Tailwind</span>
+          <span class="skill-tag">GSAP</span>
+          <span class="skill-tag">Three.js</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="quests-section" id="quests">
+  <div class="section-container">
+    <div class="section-header reveal">
+      <div class="section-tag">Quest Log</div>
+      <h2 class="section-title">COMPLETED <span class="highlight">QUESTS</span></h2>
+    </div>
+    <div class="quest-filter reveal">
+      <button class="quest-filter-btn active" data-filter="all">All Quests</button>
+      <button class="quest-filter-btn" data-filter="fullstack">Full-Stack</button>
+      <button class="quest-filter-btn" data-filter="frontend">Frontend</button>
+      <button class="quest-filter-btn" data-filter="backend">Backend</button>
+    </div>
+    <div class="quests-grid" id="questsGrid">
+      <div class="quest-card reveal" data-category="fullstack" data-delay="0">
+        <img src="https://picsum.photos/seed/shadow-dungeon/700/440.jpg" alt="Project" class="quest-card-image">
+        <div class="quest-card-overlay"></div>
+        <div class="quest-rank-badge s-rank">S-RANK</div>
+        <div class="quest-card-body">
+          <div class="quest-category">// Full-Stack Application</div>
+          <div class="quest-title">Shadow Gate Platform</div>
+          <div class="quest-desc">A real-time collaborative platform with AI-powered analytics, serving 50K+ daily active hunters with sub-100ms response times.</div>
+          <div class="quest-meta">
+            <div class="quest-tech">
+              <span>React</span><span>Node.js</span><span>WebSocket</span><span>AI/ML</span>
+            </div>
+            <div class="quest-links">
+              <a href="#" class="quest-link" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+              <a href="#" class="quest-link" title="Source Code"><i class="fab fa-github"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quest-card reveal" data-category="frontend" data-delay="100">
+        <img src="https://picsum.photos/seed/monarch-ui/700/440.jpg" alt="Project" class="quest-card-image">
+        <div class="quest-card-overlay"></div>
+        <div class="quest-rank-badge s-rank">S-RANK</div>
+        <div class="quest-card-body">
+          <div class="quest-category">// Frontend Experience</div>
+          <div class="quest-title">Monarch Dashboard</div>
+          <div class="quest-desc">An immersive 3D data visualization dashboard with WebGL-powered graphics and real-time streaming data pipelines.</div>
+          <div class="quest-meta">
+            <div class="quest-tech">
+              <span>Three.js</span><span>Next.js</span><span>D3.js</span><span>GLSL</span>
+            </div>
+            <div class="quest-links">
+              <a href="#" class="quest-link" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+              <a href="#" class="quest-link" title="Source Code"><i class="fab fa-github"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quest-card reveal" data-category="backend" data-delay="200">
+        <img src="https://picsum.photos/seed/arise-api/700/440.jpg" alt="Project" class="quest-card-image">
+        <div class="quest-card-overlay"></div>
+        <div class="quest-rank-badge a-rank">A-RANK</div>
+        <div class="quest-card-body">
+          <div class="quest-category">// Backend System</div>
+          <div class="quest-title">Arise Microservices</div>
+          <div class="quest-desc">A distributed microservices architecture handling 1M+ requests/day with event-driven design and auto-scaling capabilities.</div>
+          <div class="quest-meta">
+            <div class="quest-tech">
+              <span>Go</span><span>gRPC</span><span>Kafka</span><span>K8s</span>
+            </div>
+            <div class="quest-links">
+              <a href="#" class="quest-link" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+              <a href="#" class="quest-link" title="Source Code"><i class="fab fa-github"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quest-card reveal" data-category="fullstack" data-delay="300">
+        <img src="https://picsum.photos/seed/ruler-ecom/700/440.jpg" alt="Project" class="quest-card-image">
+        <div class="quest-card-overlay"></div>
+        <div class="quest-rank-badge a-rank">A-RANK</div>
+        <div class="quest-card-body">
+          <div class="quest-category">// E-Commerce Platform</div>
+          <div class="quest-title">Ruler's Market</div>
+          <div class="quest-desc">Headless e-commerce with AI product recommendations, multi-currency support, and 99.9% uptime across 12 regions.</div>
+          <div class="quest-meta">
+            <div class="quest-tech">
+              <span>Next.js</span><span>Stripe</span><span>PostgreSQL</span><span>Redis</span>
+            </div>
+            <div class="quest-links">
+              <a href="#" class="quest-link" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+              <a href="#" class="quest-link" title="Source Code"><i class="fab fa-github"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quest-card reveal" data-category="frontend" data-delay="400">
+        <img src="https://picsum.photos/seed/dagger-mobile/700/440.jpg" alt="Project" class="quest-card-image">
+        <div class="quest-card-overlay"></div>
+        <div class="quest-rank-badge b-rank">B-RANK</div>
+        <div class="quest-card-body">
+          <div class="quest-category">// Mobile Experience</div>
+          <div class="quest-title">Dagger Mobile App</div>
+          <div class="quest-desc">Cross-platform mobile application with gesture-based navigation, offline-first architecture, and biometric authentication.</div>
+          <div class="quest-meta">
+            <div class="quest-tech">
+              <span>React Native</span><span>Expo</span><span>Zustand</span><span>SQLite</span>
+            </div>
+            <div class="quest-links">
+              <a href="#" class="quest-link" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+              <a href="#" class="quest-link" title="Source Code"><i class="fab fa-github"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quest-card reveal" data-category="backend" data-delay="500">
+        <img src="https://picsum.photos/seed/shadow-ai/700/440.jpg" alt="Project" class="quest-card-image">
+        <div class="quest-card-overlay"></div>
+        <div class="quest-rank-badge s-rank">S-RANK</div>
+        <div class="quest-card-body">
+          <div class="quest-category">// AI / Machine Learning</div>
+          <div class="quest-title">Shadow Intelligence</div>
+          <div class="quest-desc">Custom LLM fine-tuning pipeline with RAG architecture, serving intelligent document analysis to enterprise clients.</div>
+          <div class="quest-meta">
+            <div class="quest-tech">
+              <span>Python</span><span>LangChain</span><span>Vector DB</span><span>FastAPI</span>
+            </div>
+            <div class="quest-links">
+              <a href="#" class="quest-link" title="Live Demo"><i class="fas fa-external-link-alt"></i></a>
+              <a href="#" class="quest-link" title="Source Code"><i class="fab fa-github"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <div class="section-container">
+    <div class="section-header reveal">
+      <div class="section-tag">Rank Progression</div>
+      <h2 class="section-title">HUNTER <span class="highlight">TIMELINE</span></h2>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item reveal" data-delay="0">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">2024 — PRESENT</div>
+        <div class="timeline-content">
+          <div class="timeline-role">S-Rank Hunter — Senior Full-Stack Engineer</div>
+          <div class="timeline-company">Shadow Tech Corporation</div>
+          <ul class="timeline-desc">
+            <li>Leading a team of 8 developers on AI-powered SaaS platform</li>
+            <li>Architected microservices handling 2M+ daily transactions</li>
+            <li>Reduced infrastructure costs by 40% through optimization</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item reveal" data-delay="150">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">2022 — 2024</div>
+        <div class="timeline-content">
+          <div class="timeline-role">A-Rank Hunter — Full-Stack Developer</div>
+          <div class="timeline-company">Gate Raiders Inc.</div>
+          <ul class="timeline-desc">
+            <li>Built real-time collaboration tools used by 100K+ users</li>
+            <li>Migrated legacy monolith to modern microservices architecture</li>
+            <li>Implemented CI/CD pipelines reducing deployment time by 70%</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item reveal" data-delay="300">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">2020 — 2022</div>
+        <div class="timeline-content">
+          <div class="timeline-role">B-Rank Hunter — Frontend Developer</div>
+          <div class="timeline-company">Hunter's Guild Digital</div>
+          <ul class="timeline-desc">
+            <li>Developed responsive web applications for enterprise clients</li>
+            <li>Created design system used across 15+ internal products</li>
+            <li>Improved page load performance by 60% through optimization</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item reveal" data-delay="450">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">2018 — 2020</div>
+        <div class="timeline-content">
+          <div class="timeline-role">E-Rank Hunter — Junior Developer</div>
+          <div class="timeline-company">Dungeon Code Academy (First Gate)</div>
+          <ul class="timeline-desc">
+            <li>Completed intensive full-stack development program</li>
+            <li>Built first 10 projects and contributed to open source</li>
+            <li>Awakened as a developer — the System activated</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact-section" id="contact">
+  <div class="section-container">
+    <div class="section-header reveal">
+      <div class="section-tag">Daily Quest</div>
+      <h2 class="section-title">SEND <span class="highlight">MESSAGE</span></h2>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info reveal" data-delay="100">
+        <div class="daily-quest-title"><i class="fas fa-exclamation-triangle"></i> DAILY QUEST</div>
+        <div class="daily-quest-subtitle">// REPEATABLE — REWARDS VARY</div>
+        <div class="daily-quest-desc">
+          A new message has been detected in your territory. The System requires Abinanthan to respond to establish a connection with another hunter. Will you accept this quest?
+        </div>
+        <div class="daily-quest-rewards">
+          <div class="reward-label"><i class="fas fa-gift"></i> REWARDS</div>
+          <div class="reward-item"><i class="fas fa-star"></i> +500 Experience Points</div>
+          <div class="reward-item"><i class="fas fa-coins"></i> +200 Gold</div>
+          <div class="reward-item"><i class="fas fa-handshake"></i> Potential Alliance</div>
+          <div class="reward-item"><i class="fas fa-scroll"></i> Random Skill Book</div>
+        </div>
+        <div class="contact-socials">
+          <a href="#" class="social-link" title="GitHub"><i class="fab fa-github"></i></a>
+          <a href="#" class="social-link" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#" class="social-link" title="Twitter"><i class="fab fa-x-twitter"></i></a>
+          <a href="#" class="social-link" title="Discord"><i class="fab fa-discord"></i></a>
+          <a href="#" class="social-link" title="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="contact-form reveal" data-delay="200">
+        <div class="form-title"><i class="fas fa-terminal"></i> TRANSMISSION INTERFACE</div>
+        <form id="contactForm" onsubmit="handleSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">Hunter Name</label>
+            <input type="text" class="form-input" placeholder="Enter your name..." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Communication Channel</label>
+            <input type="email" class="form-input" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" class="form-input" placeholder="Quest type..." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-input" placeholder="Describe your quest..." required></textarea>
+          </div>
+          <button type="submit" class="form-submit">Accept Quest — Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-text">
+    <span class="accent">[SYSTEM]</span> // DESIGNED & BUILT BY ABINANTHAN — <span class="accent">2025</span>
+  </div>
+</footer>
+
+<script>
+  const loadingBar = document.getElementById('loadingBar');
+  const loadingScreen = document.getElementById('loadingScreen');
+  let loadProgress = 0;
+
+  const loadInterval = setInterval(() => {
+    loadProgress += Math.random() * 15 + 5;
+    if (loadProgress >= 100) {
+      loadProgress = 100;
+      loadingBar.style.width = '100%';
+      clearInterval(loadInterval);
+      setTimeout(() => {
+        loadingScreen.classList.add('hidden');
+        initAfterLoad();
+      }, 500);
+    } else {
+      loadingBar.style.width = loadProgress + '%';
+    }
+  }, 200);
+
+  function initAfterLoad() {
+    animateLevelCounter();
+    setTimeout(() => showNotification('SYSTEM', 'Hunter profile loaded. Welcome back, Abinanthan.'), 800);
+    setTimeout(() => showNotification('QUEST', 'New daily quest available. Check the quest log.'), 2500);
+  }
+
+  const cursorMain = document.getElementById('cursorMain');
+  const cursorDot = document.getElementById('cursorDot');
+  const cursorTrail = document.getElementById('cursorTrail');
+  let mouseX = 0, mouseY = 0;
+  let cursorX = 0, cursorY = 0;
+  let dotX = 0, dotY = 0;
+  let trailPositions = [];
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    trailPositions.push({ x: e.clientX, y: e.clientY, opacity: 0.6 });
+    if (trailPositions.length > 8) trailPositions.shift();
+  });
+
+  document.querySelectorAll('a, button, .skill-card, .quest-card, .quest-link, .social-link, .quest-filter-btn, .form-input').forEach(el => {
+    el.addEventListener('mouseenter', () => cursorMain.classList.add('active'));
+    el.addEventListener('mouseleave', () => cursorMain.classList.remove('active'));
+  });
+
+  function updateCursor() {
+    cursorX += (mouseX - cursorX) * 0.12;
+    cursorY += (mouseY - cursorY) * 0.12;
+    dotX += (mouseX - dotX) * 0.25;
+    dotY += (mouseY - dotY) * 0.25;
+
+    cursorMain.style.left = cursorX - 10 + 'px';
+    cursorMain.style.top = cursorY - 10 + 'px';
+    cursorDot.style.left = dotX - 2.5 + 'px';
+    cursorDot.style.top = dotY - 2.5 + 'px';
+
+    if (trailPositions.length > 0) {
+      const tp = trailPositions[0];
+      cursorTrail.style.left = tp.x - 4 + 'px';
+      cursorTrail.style.top = tp.y - 4 + 'px';
+      cursorTrail.style.opacity = tp.opacity;
+      tp.opacity -= 0.05;
+      if (tp.opacity <= 0) trailPositions.shift();
+    }
+
+    requestAnimationFrame(updateCursor);
+  }
+  updateCursor();
+
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 2 + 0.5;
+      this.speedX = (Math.random() - 0.5) * 0.3;
+      this.speedY = (Math.random() - 0.5) * 0.3;
+      this.opacity = Math.random() * 0.4 + 0.1;
+      this.color = Math.random() > 0.7 ? '#7c4dff' : '#00b4ff';
+      this.pulseSpeed = Math.random() * 0.02 + 0.005;
+      this.pulsePhase = Math.random() * Math.PI * 2;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      this.pulsePhase += this.pulseSpeed;
+      const dx = this.x - mouseX;
+      const dy = this.y - mouseY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        const force = (120 - dist) / 120 * 0.5;
+        this.x += (dx / dist) * force;
+        this.y += (dy / dist) * force;
+      }
+      if (this.x < -10 || this.x > canvas.width + 10 || this.y < -10 || this.y > canvas.height + 10) this.reset();
+    }
+    draw() {
+      const pulse = Math.sin(this.pulsePhase) * 0.3 + 0.7;
+      ctx.globalAlpha = this.opacity * pulse;
+      ctx.fillStyle = this.color;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  const particleCount = Math.min(80, Math.floor(window.innerWidth / 20));
+  for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+
+  function drawConnections() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 150) {
+          ctx.globalAlpha = (1 - dist / 150) * 0.08;
+          ctx.strokeStyle = '#00b4ff';
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawConnections();
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  function toggleMobileNav() {
+    document.getElementById('mobileNav').classList.toggle('open');
+  }
+
+  function animateLevelCounter() {
+    const el = document.getElementById('levelCounter');
+    const target = 97;
+    let current = 0;
+    const duration = 2000;
+    const stepTime = duration / target;
+    const interval = setInterval(() => {
+      current++;
+      el.textContent = current;
+      if (current >= target) {
+        clearInterval(interval);
+        el.style.textShadow = '0 0 60px rgba(0, 229, 255, 1)';
+        setTimeout(() => { el.style.textShadow = '0 0 30px rgba(0, 229, 255, 0.6)'; }, 300);
+      }
+    }, stepTime);
+  }
+
+  const revealElements = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const delay = entry.target.dataset.delay || 0;
+        setTimeout(() => { entry.target.classList.add('active'); }, delay);
+        if (entry.target.closest('.stats-section')) {
+          setTimeout(animateStatBars, delay + 300);
+        }
+        const counters = entry.target.querySelectorAll('[data-count]');
+        counters.forEach(counter => { setTimeout(() => animateCounter(counter), delay + 500); });
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+  revealElements.forEach(el => revealObserver.observe(el));
+
+  let statsAnimated = false;
+  function animateStatBars() {
+    if (statsAnimated) return;
+    statsAnimated = true;
+    document.querySelectorAll('.stat-bar-fill').forEach(bar => {
+      const width = bar.dataset.width;
+      setTimeout(() => { bar.style.width = width + '%'; }, 100);
+    });
+  }
+
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.count);
+    let current = 0;
+    const duration = 1500;
+    const stepTime = duration / target;
+    const interval = setInterval(() => {
+      current++;
+      el.textContent = current;
+      if (current >= target) clearInterval(interval);
+    }, stepTime);
+  }
+
+  document.querySelectorAll('.quest-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.quest-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.quest-card').forEach(card => {
+        if (filter === 'all' || card.dataset.category === filter) {
+          card.style.display = 'block';
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(20px)';
+          setTimeout(() => { card.style.opacity = '1'; card.style.transform = 'translateY(0)'; }, 50);
+        } else {
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(20px)';
+          setTimeout(() => { card.style.display = 'none'; }, 300);
+        }
+      });
+    });
+  });
+
+  function showNotification(title, message) {
+    const container = document.getElementById('systemNotification');
+    const notif = document.createElement('div');
+    notif.className = 'notification';
+    notif.innerHTML = '<div class="notif-title">[ ' + title + ' ]</div><div>' + message + '</div>';
+    container.appendChild(notif);
+    setTimeout(() => {
+      notif.style.animation = 'notifOut 0.4s ease forwards';
+      setTimeout(() => notif.remove(), 400);
+    }, 4000);
+  }
+
+  const ariseWords = ['ARISE', 'SHADOW', 'MONARCH', 'LEVEL UP', 'EXTRACT', 'DOMINATE'];
+  function ariseEffect(e) {
+    const word = ariseWords[Math.floor(Math.random() * ariseWords.length)];
+    const el = document.createElement('div');
+    el.className = 'arise-effect';
+    el.textContent = word;
+    el.style.left = e.clientX + 'px';
+    el.style.top = e.clientY + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const btn = form.querySelector('.form-submit');
+    btn.textContent = 'QUEST ACCEPTED — TRANSMITTING...';
+    btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+    setTimeout(() => {
+      showNotification('QUEST COMPLETE', 'Your message has been transmitted successfully. +500 XP awarded.');
+      btn.textContent = 'QUEST COMPLETE \u2713';
+      setTimeout(() => {
+        btn.textContent = 'Accept Quest \u2014 Send Message';
+        btn.style.background = 'linear-gradient(135deg, var(--accent-blue), var(--accent-purple))';
+        form.reset();
+      }, 2500);
+    }, 1500);
+  }
+
+  document.querySelectorAll('.skill-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = (y - centerY) / 20;
+      const rotateY = (centerX - x) / 20;
+      card.style.transform = 'translateY(-5px) perspective(1000px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg)';
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'translateY(0) perspective(1000px) rotateX(0) rotateY(0)';
+    });
+  });
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    document.querySelectorAll('.hero-bg-glow').forEach((glow, i) => {
+      const speed = i === 0 ? 0.3 : 0.2;
+      glow.style.transform = 'translateY(' + scrolled * speed + 'px)';
+    });
+  });
+
+  const mutationObserver = new MutationObserver(() => {
+    document.querySelectorAll('a, button, .skill-card, .quest-card, .quest-link, .social-link, .quest-filter-btn, .form-input').forEach(el => {
+      if (!el.dataset.cursorBound) {
+        el.dataset.cursorBound = 'true';
+        el.addEventListener('mouseenter', () => cursorMain.classList.add('active'));
+        el.addEventListener('mouseleave', () => cursorMain.classList.remove('active'));
+      }
+    });
+  });
+  mutationObserver.observe(document.body, { childList: true, subtree: true });
+
+  // Typing effect for subtitle
+  const subtitleText = '// FULL-STACK DEVELOPER & DIGITAL HUNTER';
+  const subtitleEl = document.getElementById('heroSubtitle');
+  let charIndex = 0;
+  setTimeout(() => {
+    function typeChar() {
+      if (charIndex < subtitleText.length) {
+        subtitleEl.textContent += subtitleText[charIndex];
+        charIndex++;
+        setTimeout(typeChar, 30);
+      }
+    }
+    typeChar();
+  }, 1200);
+</script>
+</body>
+</html>
